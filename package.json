@@ -1,0 +1,19 @@
+{
+  "name": "@farryq/a11ylint",
+  "version": "0.1.0",
+  "description": "Zero-dependency local HTML/JSX/TSX/Vue Accessibility (WCAG) static auditor — catches missing img alt, clickable divs without role/tabIndex, missing html lang, positive tabIndex & unsafe target=_blank in CI.",
+  "type": "module",
+  "license": "MIT",
+  "author": "farryq",
+  "repository": { "type": "git", "url": "git+https://github.com/farryq/a11ylint.git" },
+  "homepage": "https://github.com/farryq/a11ylint#readme",
+  "bugs": { "url": "https://github.com/farryq/a11ylint/issues" },
+  "keywords": ["accessibility", "a11y", "wcag", "html", "jsx", "react", "sarif", "linter", "cli"],
+  "bin": { "a11ylint": "dist/cli.js" },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist", "README.md", "LICENSE"],
+  "engines": { "node": ">=18.0.0" },
+  "scripts": { "build": "tsup", "typecheck": "tsc --noEmit", "test": "vitest run" },
+  "devDependencies": { "@types/node": "^22.10.2", "tsup": "^8.3.5", "typescript": "^5.7.2", "vitest": "^3.0.4" }
+}
