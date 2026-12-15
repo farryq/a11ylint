@@ -39,12 +39,46 @@ export function lintA11ySource(content: string, fileLabel = "Page.tsx"): Finding
     if (/<(?:video|audio)\b[^>]*\bautoPlay\b/i.test(raw) && !/\bmuted\b/i.test(raw)) {
       findings.push({ file: fileLabel, line: lineNo, rule: "A11Y008-AUTOPLAY-UNMUTED-MEDIA", severity: "medium", message: "Auto-playing <video>/<audio> without muted attribute disrupts screen readers (WCAG 1.4.2).", fix: "Add the muted attribute or remove autoPlay." });
     }
-if (/<button\b[^>]*>\s*<\/button>/i.test(raw) && !/aria-label/i.test(raw)) {
+    if (/<button\b[^>]*>\s*<\/button>/i.test(raw) && !/aria-label/i.test(raw)) {
       findings.push({ file: fileLabel, line: lineNo, rule: "A11Y006-EMPTY-BUTTON-NO-LABEL", severity: "high", message: "Empty <button> element lacks visible text or aria-label.", fix: 'Add an accessible aria-label="..." or visible button label.' });
+    }
+    if (/<iframe\b[^>]*>/i.test(raw) && !/\btitle\s*=/i.test(raw)) {
+      findings.push({ file: fileLabel, line: lineNo, rule: "A11Y010-IFRAME-MISSING-TITLE", severity: "medium", message: "<iframe> element lacks a descriptive title attribute (WCAG 4.1.2).", fix: 'Add title="Embedded content description" to <iframe>.' });
     }
   });
 
+  if (/<head\b[^>]*>/i.test(content) && !/<title\b[^>]*>[^<]+<\/title>/i.test(content)) {
+    findings.push({ file: fileLabel, line: 1, rule: "A11Y009-MISSING-DOCUMENT-TITLE", severity: "medium", message: "HTML <head> omits a non-empty <title> element (WCAG 2.4.2).", fix: "Add a descriptive <title> inside <head>." });
+  }
+
   return findings;
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const clean = hex.trim().replace(/^#/, "");
+  const full = clean.length === 3 ? clean.split("").map((c) => c + c).join("") : clean;
+  const num = parseInt(full, 16);
+  return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
+}
+
+function relativeLuminance(rgb: [number, number, number]): number {
+  const [r, g, b] = rgb.map((v) => {
+    const s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+export function computeContrastRatio(fgHex: string, bgHex: string): number {
+  const l1 = relativeLuminance(hexToRgb(fgHex));
+  const l2 = relativeLuminance(hexToRgb(bgHex));
+  const lighter = Math.max(l1, l2);
+  const darker = Math.min(l1, l2);
+  return Number(((lighter + 0.05) / (darker + 0.05)).toFixed(2));
+}
+
+export function meetsWcagAA(fgHex: string, bgHex: string, largeText = false): boolean {
+  return computeContrastRatio(fgHex, bgHex) >= (largeText ? 3.0 : 4.5);
 }
 
 export function buildReport(findings: Finding[], scannedFiles: number): AuditReport {
