@@ -9,3 +9,10 @@ npx @farryq/a11ylint src/ --sarif --output a11ylint.sarif
 
 ## License
 MIT
+
+
+## Interactive Browser Companion (100% Offline)
+
+Want to check WCAG AA/AAA color contrast ratios interactively in your browser?
+- Try **[ContrastKit — 100% Offline WCAG Contrast Checker](https://color.qufengyu.com)**
+- Full-stack repo audit: `npx @farryq/repoguard .`
